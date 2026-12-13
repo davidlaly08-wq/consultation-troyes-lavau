@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultation des agents — Centre Pénitentiaire de Troyes-Lavau</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Polices système natives et surface claire à fort contraste */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #F4F6F9;
+      color: #0F172A;
+    }
+
+    .ufap-navy {
+      background-color: #162B4D;
+    }
+
+    .ufap-navy-dark {
+      background-color: #0F1E36;
+    }
+
+    .ufap-sky-border {
+      border-color: #6BB4E8;
+    }
+
+    .progress-bar-transition {
+      transition: width 0.4s ease;
+    }
+
+    @keyframes pulse-indicator {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.85);
+      }
+    }
+
+    .live-indicator-dot {
+      animation: pulse-indicator 2s infinite ease-in-out;
+    }
+
+    /* Procès-verbal A4 masqué à l'écran, affiché uniquement lors de l'impression */
+    #printable-pv-sheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+
+      body {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      header,
+      main,
+      footer,
+      #admin-modal,
+      #toast-banner {
+        display: none !important;
+      }
+
+      #printable-pv-sheet {
+        display: block !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F4F6F9] text-slate-900 min-h-screen flex flex-col justify-between antialiased selection:bg-[#162B4D] selection:text-white">
+
+  <!-- En-tête officiel UFAP UNSa Justice -->
+  <header class="ufap-navy text-white border-b-4 ufap-sky-border shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4 sm:gap-5 w-full sm:w-auto justify-center sm:justify-start">
+        <!-- Logo vectoriel SVG fidèle de l'UFAP UNSa Justice -->
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#162B4D] border-2 border-[#6BB4E8]/50 flex items-center justify-center overflow-hidden shrink-0 p-1">
+          <svg viewBox="0 0 240 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo UFAP UNSa Justice">
+            <rect width="240" height="240" rx="20" fill="#162B4D" />
+            <!-- Rayons bleu clair #6BB4E8 -->
+            <g stroke="#6BB4E8" stroke-width="5" stroke-linecap="round">
+              <line x1="65" y1="88" x2="88" y2="103" />
+              <line x1="36" y1="112" x2="82" y2="118" />
+              <line x1="44" y1="134" x2="94" y2="134" />
+              <line x1="141" y1="36" x2="135" y2="54" />
+              <line x1="176" y1="44" x2="146" y2="83" />
+              <line x1="198" y1="68" x2="152" y2="99" />
+              <line x1="208" y1="108" x2="161" y2="117" />
+              <line x1="194" y1="134" x2="155" y2="134" />
+            </g>
+            <!-- Colombe stylisée blanche -->
+            <g fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 118 106 C 138 78, 128 36, 96 18 C 103 42, 99 66, 86 80" />
+              <path d="M 92 86 C 95 62, 82 40, 62 31 C 69 50, 68 68, 60 80" />
+              <path d="M 65 76 C 50 70, 39 78, 36 86 C 46 86, 54 90, 58 97 C 61 105, 65 112, 72 118" />
+              <path d="M 131 121 L 154 131 L 137 141" />
+            </g>
+            <!-- Sigle UFAP blanc -->
+            <text x="120" y="191" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="48" letter-spacing="4">UFAP</text>
+            <!-- Mention UNSa Justice bleu clair -->
+            <text x="152" y="216" text-anchor="middle" fill="#6BB4E8" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="16.5" letter-spacing="0.4">UNSa Justice</text>
+          </svg>
+        </div>
+
+        <div class="text-center sm:text-left">
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
+            Consultation des agents
+          </h1>
+          <p class="text-xs sm:text-sm font-semibold text-[#6BB4E8] mt-1">
+            Bureau UFAP UNSa · Centre Pénitentiaire de Troyes-Lavau
+          </p>
+        </div>
+      </div>
+
+      <!-- Indicateur de synchronisation en direct -->
+      <div class="flex items-center gap-2 bg-[#0F1E36] border border-[#6BB4E8]/35 px-3.5 py-1.5 rounded-full shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-indicator-dot"></span>
+        <span class="text-xs font-semibold text-slate-100">En direct</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="max-w-3xl w-full mx-auto px-4 py-6 sm:py-9 sm:px-6 flex-grow">
+
+    <!-- Bannière d'information -->
+    <div id="toast-banner" class="hidden mb-5 rounded-xl p-4 text-sm font-medium border shadow-sm flex items-center justify-between gap-3" role="status" aria-live="polite">
+      <div class="flex items-center gap-2.5">
+        <span id="toast-dot" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
+        <span id="toast-text"></span>
+      </div>
+      <button id="toast-close-btn" type="button" aria-label="Fermer la notification" class="text-current opacity-70 hover:opacity-100 p-1 rounded-lg">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Carte unique de consultation -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-6 sm:p-8 border-b border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#162B4D] text-white">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#6BB4E8]"></span>
+            Bureau UFAP UNSa
+          </span>
+          <span id="session-indicator" class="text-xs font-medium text-slate-500">
+            Session n°1
+          </span>
+        </div>
+
+        <!-- Message d'accueil modifiable depuis l'espace administrateur -->
+        <div class="mb-6 rounded-xl bg-[#F4F6F9] border-l-4 border-[#162B4D] p-4 sm:p-5">
+          <p id="welcome-message-display" class="text-sm sm:text-[15px] leading-relaxed text-slate-700 whitespace-pre-line">
+            Afin d'organiser nos conditions de travail au mieux et permettre d'exprimer un avis concret, cette consultation recueille votre position sur le passage à un service en 12 heures en intégralité au Centre Pénitentiaire de Troyes-Lavau, en remplacement du service CAN.
+          </p>
+        </div>
+
+        <!-- Question unique modifiable depuis l'espace administrateur -->
+        <h2 id="question-text-display" class="text-lg sm:text-xl font-extrabold text-[#162B4D] leading-snug">
+          Êtes-vous POUR ou CONTRE le passage à un service en 12 heures en intégralité au Centre Pénitentiaire de Troyes-Lavau, en remplacement du service CAN ?
+        </h2>
+      </div>
+
+      <!-- Bloc unique de vote (POUR / CONTRE) et bloc unique de résultats en direct -->
+      <div class="p-6 sm:p-8">
+        <!-- Indication claire de la voix enregistrée sur ce navigateur -->
+        <div id="recorded-vote-banner" class="hidden mb-5 rounded-xl bg-[#F4F6F9] border border-slate-300 p-4 flex items-center gap-3 text-[#162B4D]">
+          <svg class="w-5 h-5 text-[#162B4D] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div class="text-sm">
+            <span class="font-bold">Voix enregistrée.</span>
+            <span id="recorded-vote-detail" class="block sm:inline sm:ml-1 text-slate-700"></span>
+          </div>
+        </div>
+
+        <!-- Bloc unique de vote : uniquement POUR et CONTRE -->
+        <div id="vote-buttons-group" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button type="button" data-choice="pour" class="vote-option-btn group w-full text-left p-5 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-600 hover:bg-emerald-50/40 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition-all flex items-center justify-between gap-3 disabled:opacity-75 disabled:cursor-not-allowed">
+            <div class="flex items-center gap-3">
+              <span class="w-5 h-5 rounded-full border-2 border-slate-300 group-hover:border-emerald-600 flex items-center justify-center shrink-0 transition-colors choice-ring">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 scale-0 transition-transform choice-dot"></span>
+              </span>
+              <span class="text-base sm:text-lg font-extrabold text-slate-900">POUR</span>
+            </div>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 shrink-0">
+              POUR
+            </span>
+          </button>
+
+          <button type="button" data-choice="contre" class="vote-option-btn group w-full text-left p-5 rounded-xl border-2 border-slate-200 bg-white hover:border-rose-600 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-600 transition-all flex items-center justify-between gap-3 disabled:opacity-75 disabled:cursor-not-allowed">
+            <div class="flex items-center gap-3">
+              <span class="w-5 h-5 rounded-full border-2 border-slate-300 group-hover:border-rose-600 flex items-center justify-center shrink-0 transition-colors choice-ring">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600 scale-0 transition-transform choice-dot"></span>
+              </span>
+              <span class="text-base sm:text-lg font-extrabold text-slate-900">CONTRE</span>
+            </div>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-lg bg-rose-100 text-rose-800 shrink-0">
+              CONTRE
+            </span>
+          </button>
+        </div>
+
+        <!-- Bloc unique des résultats en direct -->
+        <div id="live-results-section" class="mt-8 pt-7 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <h3 class="text-base font-extrabold text-[#162B4D]">
+              Résultats en direct
+            </h3>
+            <div class="bg-[#162B4D] text-white px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-[#6BB4E8]/30">
+              Votes exprimés : <span id="total-votes-value" class="text-[#6BB4E8]">0</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Résultat POUR -->
+            <div>
+              <div class="flex justify-between items-baseline mb-1.5">
+                <span class="text-sm font-extrabold text-slate-800">POUR</span>
+                <span class="text-sm font-extrabold text-emerald-700">
+                  <span id="pour-pct-value">0.0</span>% <span class="text-xs font-semibold text-slate-500">(<span id="pour-count-value">0</span> voix)</span>
+                </span>
+              </div>
+              <div class="w-full h-3.5 bg-[#F4F6F9] rounded-full overflow-hidden border border-slate-200">
+                <div id="pour-progress-bar" class="progress-bar-transition h-full bg-emerald-600 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Résultat CONTRE -->
+            <div>
+              <div class="flex justify-between items-baseline mb-1.5">
+                <span class="text-sm font-extrabold text-slate-800">CONTRE</span>
+                <span class="text-sm font-extrabold text-rose-700">
+                  <span id="contre-pct-value">0.0</span>% <span class="text-xs font-semibold text-slate-500">(<span id="contre-count-value">0</span> voix)</span>
+                </span>
+              </div>
+              <div class="w-full h-3.5 bg-[#F4F6F9] rounded-full overflow-hidden border border-slate-200">
+                <div id="contre-progress-bar" class="progress-bar-transition h-full bg-rose-600 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions inférieures : copier le lien d'accès et ouvrir l'espace administrateur -->
+      <div class="bg-[#F4F6F9] px-6 py-4 sm:px-8 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <button id="copy-access-link-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#162B4D] hover:bg-[#1E3A66] text-white text-xs sm:text-sm font-bold transition-colors">
+          <svg class="w-4 h-4 text-[#6BB4E8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          Copier le lien d'accès
+        </button>
+
+        <button id="open-admin-modal-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#162B4D] border border-slate-300 text-xs sm:text-sm font-semibold transition-colors">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          Espace administrateur
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="max-w-3xl w-full mx-auto px-4 py-5 text-center text-xs text-slate-500">
+    <p class="font-semibold text-slate-600">Bureau UFAP UNSa · Centre Pénitentiaire de Troyes-Lavau</p>
+  </footer>
+
+  <!-- MODALE ESPACE ADMINISTRATEUR (Code maître : 1628) -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="admin-modal-heading">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+      <!-- En-tête modale -->
+      <div class="ufap-navy text-white px-6 py-4 flex items-center justify-between border-b-2 border-[#6BB4E8]">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-[#6BB4E8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <h3 id="admin-modal-heading" class="font-bold text-base">Espace administrateur · Bureau UFAP UNSa</h3>
+        </div>
+        <button id="close-admin-modal-btn" type="button" aria-label="Fermer" class="text-slate-300 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Étape 1 : Déverrouillage -->
+      <div id="admin-unlock-step" class="p-6">
+        <p class="text-sm text-slate-600 mb-4">
+          Saisissez le code administrateur (1628 par défaut) ou le mot de passe personnel d'un administrateur ajouté.
+        </p>
+        <div class="mb-4">
+          <label for="admin-code-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Code administrateur
+          </label>
+          <input id="admin-code-input" type="password" maxlength="16" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-xl font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-[#162B4D]" />
+        </div>
+        <p id="admin-unlock-error" class="hidden text-xs font-semibold text-rose-600 mb-3">
+          Code administrateur invalide.
+        </p>
+        <button id="admin-unlock-btn" type="button" class="w-full py-3 rounded-xl bg-[#162B4D] hover:bg-[#1E3A66] text-white font-bold text-sm transition-colors">
+          Déverrouiller
+        </button>
+      </div>
+
+      <!-- Étape 2 : Tableau de bord avec les 3 onglets -->
+      <div id="admin-workspace-step" class="hidden">
+        <div class="bg-[#0F1E36] text-slate-200 px-5 py-2 text-xs flex items-center justify-between border-b border-[#6BB4E8]/30">
+          <span>Session : <strong id="admin-session-identity" class="text-[#6BB4E8]">Administrateur maître</strong></span>
+          <button id="admin-lock-btn" type="button" class="text-slate-300 hover:text-white underline">
+            Verrouiller
+          </button>
+        </div>
+
+        <!-- Navigation des 3 onglets -->
+        <div class="flex border-b border-slate-200 bg-[#F4F6F9] px-3 pt-3 gap-1.5 overflow-x-auto">
+          <button id="tab-btn-results-pdf" type="button" class="admin-tab-trigger px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider rounded-t-xl border-t border-x border-slate-200 bg-white text-[#162B4D] -mb-px whitespace-nowrap">
+            Résultats &amp; PDF
+          </button>
+          <button id="tab-btn-admins" type="button" class="admin-tab-trigger px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider rounded-t-xl border-t border-x border-transparent text-slate-500 hover:text-[#162B4D] -mb-px whitespace-nowrap">
+            Administrateurs
+          </button>
+          <button id="tab-btn-link-live" type="button" class="admin-tab-trigger px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider rounded-t-xl border-t border-x border-transparent text-slate-500 hover:text-[#162B4D] -mb-px whitespace-nowrap">
+            Lien &amp; Direct
+          </button>
+        </div>
+
+        <!-- ONGLET A : Résultats & PDF -->
+        <div id="tab-panel-results-pdf" class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+          <div class="rounded-xl bg-[#F4F6F9] border border-slate-200 p-4 space-y-2.5 text-xs">
+            <div class="flex justify-between font-bold text-slate-700 border-b border-slate-200 pb-2">
+              <span>Suivi détaillé des votes</span>
+              <span id="admin-detail-session" class="text-[#162B4D]">Session n°1</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">POUR :</span>
+              <span id="admin-detail-pour" class="font-extrabold text-emerald-700">0 voix (0.0%)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">CONTRE :</span>
+              <span id="admin-detail-contre" class="font-extrabold text-rose-700">0 voix (0.0%)</span>
+            </div>
+            <div class="flex justify-between pt-2 border-t border-slate-200 font-extrabold text-[#162B4D]">
+              <span>Total des votes exprimés :</span>
+              <span id="admin-detail-total">0</span>
+            </div>
+          </div>
+
+          <!-- Génération / impression / export du procès-verbal officiel A4 -->
+          <div class="space-y-2.5">
+            <button id="pv-direct-print-btn" type="button" class="w-full py-3.5 px-4 rounded-xl bg-[#162B4D] hover:bg-[#1E3A66] text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-colors">
+              <svg class="w-5 h-5 text-[#6BB4E8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Imprimer / Enregistrer en PDF (A4)
+            </button>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button id="pv-open-window-btn" type="button" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-[#162B4D] border border-slate-300 font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+                Ouvrir dans un nouvel onglet
+              </button>
+
+              <button id="pv-download-html-btn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+                Télécharger le fichier HTML (.html)
+              </button>
+            </div>
+          </div>
+
+          <!-- Remise à zéro du scrutin avec confirmation -->
+          <div class="pt-5 border-t border-slate-200">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5">Remise à zéro du scrutin</h4>
+            <p class="text-xs text-slate-600 mb-3">
+              Réinitialise les compteurs à zéro et démarre une nouvelle session de consultation.
+            </p>
+
+            <div id="reset-confirm-box" class="hidden mb-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+              <p class="text-xs font-bold text-rose-900 mb-2.5">
+                Confirmer la remise à zéro des résultats de la session en cours ?
+              </p>
+              <div class="flex gap-2">
+                <button id="confirm-reset-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">
+                  Confirmer
+                </button>
+                <button id="cancel-reset-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold">
+                  Annuler
+                </button>
+              </div>
+            </div>
+
+            <button id="request-reset-btn" type="button" class="w-full py-2.5 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-semibold text-xs transition-colors">
+              Réinitialiser le scrutin
+            </button>
+          </div>
+        </div>
+
+        <!-- ONGLET B : Administrateurs -->
+        <div id="tab-panel-admins" class="hidden p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+          <div class="space-y-3 bg-[#F4F6F9] p-4 rounded-xl border border-slate-200">
+            <div>
+              <label for="admin-add-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Nom / Fonction
+              </label>
+              <input id="admin-add-name" type="text" placeholder="Ex. Secrétaire / Délégué UFAP UNSa" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#162B4D]" />
+            </div>
+            <div>
+              <label for="admin-add-email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Adresse e-mail
+              </label>
+              <input id="admin-add-email" type="email" placeholder="prenom.nom@justice.fr" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#162B4D]" />
+            </div>
+            <button id="admin-add-submit-btn" type="button" class="w-full py-2.5 rounded-xl bg-[#162B4D] hover:bg-[#1E3A66] text-white font-bold text-xs transition-colors">
+              Ajouter l'administrateur et générer le mot de passe
+            </button>
+          </div>
+
+          <!-- Aperçu du lien mailto pré-rempli et texte prêt pour messagerie -->
+          <div id="admin-generated-box" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
+                  Mot de passe généré
+                </span>
+                <p id="admin-generated-target" class="text-xs font-bold text-slate-900 mt-0.5"></p>
+              </div>
+              <span id="admin-generated-password-badge" class="px-2.5 py-1 rounded-lg bg-[#162B4D] text-[#6BB4E8] font-mono text-sm font-extrabold tracking-widest"></span>
+            </div>
+
+            <div>
+              <label for="admin-mailto-preview-textarea" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-900 mb-1">
+                Message pré-rempli
+              </label>
+              <textarea id="admin-mailto-preview-textarea" rows="4" class="w-full p-2.5 rounded-lg bg-white border border-emerald-300 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <a id="admin-mailto-action-link" href="#" class="flex-1 py-2.5 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-colors">
+                Ouvrir le courriel pré-rempli
+              </a>
+              <button id="admin-copy-message-btn" type="button" class="py-2.5 px-3.5 rounded-lg bg-white border border-emerald-400 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition-colors">
+                Copier le texte
+              </button>
+            </div>
+          </div>
+
+          <!-- Liste des administrateurs enregistrés -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              Administrateurs enregistrés (<span id="admins-registered-count">0</span>)
+            </h4>
+            <div class="mb-2 p-2.5 rounded-lg bg-[#F4F6F9] border border-slate-200 flex items-center justify-between text-xs">
+              <span class="font-bold text-[#162B4D]">Compte maître (code : <span id="master-pin-value" class="font-mono">1628</span>)</span>
+              <span class="text-[11px] font-semibold text-slate-500">Permanent</span>
+            </div>
+            <div id="admins-list-box" class="space-y-2.5">
+              <p class="text-xs text-slate-400 italic">Aucun administrateur secondaire enregistré.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ONGLET C : Lien & Direct -->
+        <div id="tab-panel-link-live" class="hidden p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+          <!-- État de la synchronisation en direct sur l'application -->
+          <div class="rounded-xl bg-[#F4F6F9] border border-slate-200 p-4 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-extrabold text-[#162B4D] text-sm">Synchronisation en direct</h4>
+              <span id="live-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                Active
+              </span>
+            </div>
+            <p id="live-sync-description">
+              Les votes, la modification des textes et la réinitialisation des sessions sont synchronisés en direct entre les onglets ouverts du navigateur via BroadcastChannel et localStorage.
+            </p>
+          </div>
+
+          <!-- Gestion du lien de partage -->
+          <div class="space-y-3">
+            <label for="share-link-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+              Lien d'accès
+            </label>
+            <input id="share-link-input" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#162B4D]" />
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button id="save-share-link-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors">
+                Enregistrer le lien
+              </button>
+              <button id="reset-share-link-btn" type="button" class="py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition-colors">
+                Lien par défaut
+              </button>
+            </div>
+
+            <button id="admin-copy-access-link-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#162B4D] hover:bg-[#1E3A66] text-white text-xs font-bold transition-colors">
+              Copier le lien d'accès
+            </button>
+          </div>
+
+          <!-- Bloc dédié : Modifier le texte de consultation -->
+          <div class="pt-5 border-t border-slate-200 space-y-3.5">
+            <div>
+              <h4 class="text-sm font-extrabold text-[#162B4D]">
+                Modifier le texte de consultation
+              </h4>
+              <p class="text-xs text-slate-600 mt-0.5">
+                Modifiez ou complétez librement le texte d'accueil et la question affichés sur la page et sur le procès-verbal.
+              </p>
+            </div>
+
+            <div>
+              <label for="edit-welcome-message-textarea" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Texte d'accueil
+              </label>
+              <textarea id="edit-welcome-message-textarea" rows="4" class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#162B4D]"></textarea>
+            </div>
+
+            <div>
+              <label for="edit-question-text-textarea" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Question de vote
+              </label>
+              <textarea id="edit-question-text-textarea" rows="3" class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#162B4D]"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button id="save-consultation-texts-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-[#162B4D] hover:bg-[#1E3A66] text-white text-xs font-bold transition-colors">
+                Enregistrer en direct
+              </button>
+              <button id="reset-consultation-texts-btn" type="button" class="py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition-colors">
+                Rétablir le texte par défaut
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROCÈS-VERBAL OFFICIEL FORMAT A4 POUR IMPRESSION / EXPORT PDF -->
+  <section id="printable-pv-sheet" aria-hidden="true">
+    <div style="border: 2px solid #162B4D; border-radius: 12px; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+      <!-- En-tête officiel avec logo UFAP UNSa Justice -->
+      <div style="background-color: #162B4D; color: #FFFFFF; padding: 20px 24px; border-bottom: 5px solid #6BB4E8; display: flex; align-items: center; justify-content: space-between; gap: 18px;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div style="width: 72px; height: 72px; border-radius: 12px; border: 2px solid #6BB4E8; background-color: #162B4D; padding: 3px; flex-shrink: 0;">
+            <svg viewBox="0 0 240 240" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="240" rx="16" fill="#162B4D" />
+              <g stroke="#6BB4E8" stroke-width="5" stroke-linecap="round">
+                <line x1="65" y1="88" x2="88" y2="103" />
+                <line x1="36" y1="112" x2="82" y2="118" />
+                <line x1="44" y1="134" x2="94" y2="134" />
+                <line x1="141" y1="36" x2="135" y2="54" />
+                <line x1="176" y1="44" x2="146" y2="83" />
+                <line x1="198" y1="68" x2="152" y2="99" />
+                <line x1="208" y1="108" x2="161" y2="117" />
+                <line x1="194" y1="134" x2="155" y2="134" />
+              </g>
+              <g fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 118 106 C 138 78, 128 36, 96 18 C 103 42, 99 66, 86 80" />
+                <path d="M 92 86 C 95 62, 82 40, 62 31 C 69 50, 68 68, 60 80" />
+                <path d="M 65 76 C 50 70, 39 78, 36 86 C 46 86, 54 90, 58 97 C 61 105, 65 112, 72 118" />
+                <path d="M 131 121 L 154 131 L 137 141" />
+              </g>
+              <text x="120" y="191" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="48" letter-spacing="4">UFAP</text>
+              <text x="152" y="216" text-anchor="middle" fill="#6BB4E8" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="16.5" letter-spacing="0.4">UNSa Justice</text>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: #6BB4E8;">
+              UFAP UNSa Justice · Bureau UFAP UNSa
+            </div>
+            <h1 style="font-size: 18px; font-weight: 900; margin: 4px 0 0 0; color: #FFFFFF;">
+              Centre Pénitentiaire de Troyes-Lavau
+            </h1>
+          </div>
+        </div>
+        <div style="text-align: right; border-left: 1px solid rgba(107, 180, 232, 0.35); padding-left: 16px;">
+          <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #6BB4E8;">
+            Procès-Verbal
+          </div>
+          <div id="pv-sheet-session" style="font-size: 12px; font-weight: 700; color: #FFFFFF; margin-top: 3px;">
+            Session n°1
+          </div>
+          <div id="pv-sheet-datetime" style="font-size: 11px; color: #CBD5E1; margin-top: 2px;">
+            --/--/---- à --:--
+          </div>
+        </div>
+      </div>
+
+      <!-- Corps du procès-verbal -->
+      <div style="padding: 22px 24px; background-color: #FFFFFF;">
+        <div style="border-left: 4px solid #162B4D; background-color: #F4F6F9; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 14px;">
+          <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #475569; margin-bottom: 4px;">
+            Objet de la consultation
+          </div>
+          <div id="pv-sheet-welcome" style="font-size: 12px; color: #334155; line-height: 1.45; white-space: pre-line;"></div>
+        </div>
+
+        <div style="border-left: 4px solid #6BB4E8; background-color: #F8FAFC; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 18px;">
+          <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #475569; margin-bottom: 4px;">
+            Question soumise au vote
+          </div>
+          <div id="pv-sheet-question" style="font-size: 14px; font-weight: 800; color: #162B4D;"></div>
+        </div>
+
+        <!-- Récapitulatif des votes -->
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px;">
+          <thead>
+            <tr style="background-color: #162B4D; color: #FFFFFF;">
+              <th style="text-align: left; padding: 10px 14px; border: 1px solid #162B4D;">Position</th>
+              <th style="text-align: center; padding: 10px 14px; border: 1px solid #162B4D; width: 110px;">Voix</th>
+              <th style="text-align: center; padding: 10px 14px; border: 1px solid #162B4D; width: 120px;">Pourcentage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 10px 14px; border: 1px solid #CBD5E1; font-weight: 700; color: #065F46;">POUR</td>
+              <td id="pv-sheet-pour-count" style="padding: 10px 14px; border: 1px solid #CBD5E1; text-align: center; font-weight: 800;">0</td>
+              <td id="pv-sheet-pour-pct" style="padding: 10px 14px; border: 1px solid #CBD5E1; text-align: center; font-weight: 800; color: #065F46;">0.0 %</td>
+            </tr>
+            <tr style="background-color: #F8FAFC;">
+              <td style="padding: 10px 14px; border: 1px solid #CBD5E1; font-weight: 700; color: #9F1239;">CONTRE</td>
+              <td id="pv-sheet-contre-count" style="padding: 10px 14px; border: 1px solid #CBD5E1; text-align: center; font-weight: 800;">0</td>
+              <td id="pv-sheet-contre-pct" style="padding: 10px 14px; border: 1px solid #CBD5E1; text-align: center; font-weight: 800; color: #9F1239;">0.0 %</td>
+            </tr>
+            <tr style="background-color: #E2E8F0;">
+              <td style="padding: 10px 14px; border: 1px solid #94A3B8; font-weight: 900; color: #162B4D; font-size: 12px;">TOTAL DES VOTES EXPRIMÉS</td>
+              <td id="pv-sheet-total-count" style="padding: 10px 14px; border: 1px solid #94A3B8; text-align: center; font-weight: 900; color: #162B4D;">0</td>
+              <td style="padding: 10px 14px; border: 1px solid #94A3B8; text-align: center; font-weight: 900; color: #162B4D;">100.0 %</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Zone de signature -->
+        <div style="display: flex; justify-content: space-between; gap: 18px;">
+          <div style="flex: 1; border: 1px dashed #94A3B8; border-radius: 8px; padding: 12px; min-height: 90px;">
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #162B4D;">Date et observations</div>
+            <div style="font-size: 11px; color: #64748B; margin-top: 6px;">Édité le <span id="pv-sheet-date">--/--/----</span></div>
+          </div>
+          <div style="flex: 1; border: 1px solid #162B4D; border-radius: 8px; padding: 12px; min-height: 90px; background-color: #F8FAFC; text-align: center;">
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #162B4D;">Zone de signature</div>
+            <div style="font-size: 11px; color: #475569; margin-top: 4px;">Bureau UFAP UNSa · Centre Pénitentiaire de Troyes-Lavau</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Script applicatif complet : vote, synchronisation en direct, PDF/HTML, administrateurs et édition de texte -->
+  <script>
+    (function () {
+      "use strict";
+
+      const DEFAULT_WELCOME_MESSAGE =
+        "Afin d'organiser nos conditions de travail au mieux et permettre d'exprimer un avis concret, cette consultation recueille votre position sur le passage à un service en 12 heures en intégralité au Centre Pénitentiaire de Troyes-Lavau, en remplacement du service CAN.";
+
+      const DEFAULT_QUESTION_TEXT =
+        "Êtes-vous POUR ou CONTRE le passage à un service en 12 heures en intégralité au Centre Pénitentiaire de Troyes-Lavau, en remplacement du service CAN ?";
+
+      const MASTER_PIN = "1628";
+      const STORAGE_KEY = "ufap_troyes_lavau_consultation_state_v1";
+      const BROWSER_TOKEN_KEY = "ufap_troyes_lavau_browser_token_v1";
+      const BROADCAST_CHANNEL_NAME = "ufap_troyes_lavau_consultation_channel_v1";
+
+      /**
+       * Retourne ou génère un identifiant anonyme unique pour ce navigateur
+       * afin de prévenir le double vote sur une même session.
+       */
+      function getBrowserToken() {
+        try {
+          const existing = localStorage.getItem(BROWSER_TOKEN_KEY);
+          if (existing) return existing;
+          const token = "browser_" + Math.random().toString(36).slice(2, 11) + "_" + Date.now().toString(36);
+          localStorage.setItem(BROWSER_TOKEN_KEY, token);
+          return token;
+        } catch (error) {
+          return "browser_fallback_" + Math.random().toString(36).slice(2, 8);
+        }
+      }
+
+      const browserToken = getBrowserToken();
+
+      function createInitialState() {
+        return {
+          sessionNumber: 1,
+          welcomeMessage: DEFAULT_WELCOME_MESSAGE,
+          questionText: DEFAULT_QUESTION_TEXT,
+          votes: {
+            pour: 0,
+            contre: 0
+          },
+          recordedVotesByBrowser: {},
+          admins: [],
+          customShareUrl: "",
+          lastUpdated: Date.now()
+        };
+      }
+
+      function sanitizeState(raw) {
+        const base = createInitialState();
+        if (!raw || typeof raw !== "object") return base;
+
+        const welcome =
+          typeof raw.welcomeMessage === "string" && raw.welcomeMessage.trim().length > 0
+            ? raw.welcomeMessage
+            : DEFAULT_WELCOME_MESSAGE;
+
+        const question =
+          typeof raw.questionText === "string" && raw.questionText.trim().length > 0
+            ? raw.questionText
+            : DEFAULT_QUESTION_TEXT;
+
+        return {
+          sessionNumber: Number(raw.sessionNumber) > 0 ? Number(raw.sessionNumber) : 1,
+          welcomeMessage: welcome,
+          questionText: question,
+          votes: {
+            pour: Number(raw.votes?.pour) >= 0 ? Number(raw.votes.pour) : 0,
+            contre: Number(raw.votes?.contre) >= 0 ? Number(raw.votes.contre) : 0
+          },
+          recordedVotesByBrowser:
+            typeof raw.recordedVotesByBrowser === "object" && raw.recordedVotesByBrowser !== null
+              ? raw.recordedVotesByBrowser
+              : {},
+          admins: Array.isArray(raw.admins) ? raw.admins : [],
+          customShareUrl: typeof raw.customShareUrl === "string" ? raw.customShareUrl : "",
+          lastUpdated: Number(raw.lastUpdated) || Date.now()
+        };
+      }
+
+      function readStoredState() {
+        try {
+          const rawJson = localStorage.getItem(STORAGE_KEY);
+          if (!rawJson) return createInitialState();
+          return sanitizeState(JSON.parse(rawJson));
+        } catch (error) {
+          return createInitialState();
+        }
+      }
+
+      let currentState = readStoredState();
+      let isUnlocked = false;
+      let currentRoleLabel = "Administrateur maître";
+      let latestInviteText = "";
+
+      // Canal BroadcastChannel pour synchronisation instantanée entre onglets
+      let broadcastChannel = null;
+      let hasBroadcastChannel = false;
+
+      try {
+        if ("BroadcastChannel" in window) {
+          broadcastChannel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+          hasBroadcastChannel = true;
+          broadcastChannel.onmessage = function (event) {
+            if (event && event.data && event.data.type === "STATE_UPDATE" && event.data.state) {
+              currentState = sanitizeState(event.data.state);
+              persistToLocalStorage(currentState);
+              renderAll();
+            }
+          };
+        }
+      } catch (error) {
+        broadcastChannel = null;
+        hasBroadcastChannel = false;
+      }
+
+      function persistToLocalStorage(stateObj) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+        } catch (error) {
+          // Ignore les erreurs de quota ou d'accès localStorage
+        }
+      }
+
+      function commitState(nextState) {
+        const clean = sanitizeState(nextState);
+        clean.lastUpdated = Date.now();
+        currentState = clean;
+        persistToLocalStorage(currentState);
+
+        if (broadcastChannel) {
+          try {
+            broadcastChannel.postMessage({
+              type: "STATE_UPDATE",
+              state: currentState
+            });
+          } catch (error) {
+            // Ignore les erreurs d'émission BroadcastChannel
+          }
+        }
+
+        renderAll();
+      }
+
+      // Écoute des changements effectués dans d'autres onglets via l'événement storage
+      window.addEventListener("storage", function (event) {
+        if (event.key === STORAGE_KEY && event.newValue) {
+          try {
+            currentState = sanitizeState(JSON.parse(event.newValue));
+            renderAll();
+          } catch (error) {
+            // Ignore les données corrompues
+          }
+        }
+      });
+
+      // Bannière de notification
+      let toastTimeout = null;
+      function showBannerNotification(message, kind) {
+        const banner = document.getElementById("toast-banner");
+        const textEl = document.getElementById("toast-text");
+        const dotEl = document.getElementById("toast-dot");
+
+        banner.classList.remove(
+          "hidden",
+          "bg-emerald-50", "border-emerald-300", "text-emerald-950",
+          "bg-rose-50", "border-rose-300", "text-rose-950",
+          "bg-[#162B4D]/5", "border-[#6BB4E8]", "text-[#162B4D]"
+        );
+        dotEl.classList.remove("bg-emerald-600", "bg-rose-600", "bg-[#162B4D]");
+
+        if (kind === "error") {
+          banner.classList.add("bg-rose-50", "border-rose-300", "text-rose-950");
+          dotEl.classList.add("bg-rose-600");
+        } else if (kind === "info") {
+          banner.classList.add("bg-[#162B4D]/5", "border-[#6BB4E8]", "text-[#162B4D]");
+          dotEl.classList.add("bg-[#162B4D]");
+        } else {
+          banner.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-950");
+          dotEl.classList.add("bg-emerald-600");
+        }
+
+        textEl.textContent = message;
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function () {
+          banner.classList.add("hidden");
+        }, 4200);
+      }
+
+      document.getElementById("toast-close-btn").addEventListener("click", function () {
+        document.getElementById("toast-banner").classList.add("hidden");
+      });
+
+      // Copie texte presse-papiers
+      function copyToClipboard(text, successMsg) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(
+            function () { showBannerNotification(successMsg, "success"); },
+            function () { copyFallback(text, successMsg); }
+          );
+        } else {
+          copyFallback(text, successMsg);
+        }
+      }
+
+      function copyFallback(text, successMsg) {
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.left = "-9999px";
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand("copy");
+          showBannerNotification(successMsg, "success");
+        } catch (error) {
+          showBannerNotification("Copie impossible sur ce navigateur.", "error");
+        }
+        document.body.removeChild(helper);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getCurrentShareUrl() {
+        const custom = (currentState.customShareUrl || "").trim();
+        return custom || window.location.href;
+      }
+
+      // Rendu des textes, du vote unique et des résultats en direct
+      function renderConsultationAndResults() {
+        document.getElementById("session-indicator").textContent = `Session n°${currentState.sessionNumber}`;
+        document.getElementById("welcome-message-display").textContent = currentState.welcomeMessage;
+        document.getElementById("question-text-display").textContent = currentState.questionText;
+
+        const pourCount = Number(currentState.votes.pour) || 0;
+        const contreCount = Number(currentState.votes.contre) || 0;
+        const totalVotes = pourCount + contreCount;
+
+        const pourPct = totalVotes > 0 ? ((pourCount / totalVotes) * 100).toFixed(1) : "0.0";
+        const contrePct = totalVotes > 0 ? ((contreCount / totalVotes) * 100).toFixed(1) : "0.0";
+
+        document.getElementById("total-votes-value").textContent = totalVotes;
+        document.getElementById("pour-count-value").textContent = pourCount;
+        document.getElementById("pour-pct-value").textContent = pourPct;
+        document.getElementById("pour-progress-bar").style.width = `${pourPct}%`;
+
+        document.getElementById("contre-count-value").textContent = contreCount;
+        document.getElementById("contre-pct-value").textContent = contrePct;
+        document.getElementById("contre-progress-bar").style.width = `${contrePct}%`;
+
+        const recordedChoice = currentState.recordedVotesByBrowser[browserToken] || null;
+        const optionBtns = document.querySelectorAll(".vote-option-btn");
+        const voteBanner = document.getElementById("recorded-vote-banner");
+        const voteDetail = document.getElementById("recorded-vote-detail");
+
+        optionBtns.forEach(function (btn) {
+          const choice = btn.dataset.choice;
+          const dot = btn.querySelector(".choice-dot");
+          const ring = btn.querySelector(".choice-ring");
+
+          if (recordedChoice) {
+            btn.disabled = true;
+            if (recordedChoice === choice) {
+              btn.classList.add("ring-2", "ring-[#162B4D]", "border-[#162B4D]", "bg-[#162B4D]/[0.03]");
+              dot.classList.remove("scale-0");
+              dot.classList.add("scale-100");
+              ring.classList.add("border-[#162B4D]");
+            } else {
+              btn.classList.remove("ring-2", "ring-[#162B4D]", "border-[#162B4D]", "bg-[#162B4D]/[0.03]");
+              dot.classList.add("scale-0");
+              dot.classList.remove("scale-100");
+              ring.classList.remove("border-[#162B4D]");
+            }
+          } else {
+            btn.disabled = false;
+            btn.classList.remove("ring-2", "ring-[#162B4D]", "border-[#162B4D]", "bg-[#162B4D]/[0.03]");
+            dot.classList.add("scale-0");
+            dot.classList.remove("scale-100");
+            ring.classList.remove("border-[#162B4D]");
+          }
+        });
+
+        if (recordedChoice) {
+          voteBanner.classList.remove("hidden");
+          voteDetail.textContent = recordedChoice === "pour" ? "Vous avez voté POUR." : "Vous avez voté CONTRE.";
+        } else {
+          voteBanner.classList.add("hidden");
+          voteDetail.textContent = "";
+        }
+      }
+
+      document.getElementById("vote-buttons-group").addEventListener("click", function (event) {
+        const btn = event.target.closest(".vote-option-btn");
+        if (!btn || btn.disabled) return;
+
+        if (currentState.recordedVotesByBrowser[browserToken]) {
+          showBannerNotification("Une voix a déjà été enregistrée sur ce navigateur pour cette session.", "info");
+          return;
+        }
+
+        const choice = btn.dataset.choice;
+        if (choice !== "pour" && choice !== "contre") return;
+
+        const nextState = sanitizeState(currentState);
+        nextState.votes[choice] = (Number(nextState.votes[choice]) || 0) + 1;
+        nextState.recordedVotesByBrowser[browserToken] = choice;
+
+        commitState(nextState);
+        showBannerNotification("Votre voix a bien été enregistrée.", "success");
+      });
+
+      document.getElementById("copy-access-link-btn").addEventListener("click", function () {
+        copyToClipboard(getCurrentShareUrl(), "Lien d'accès copié.");
+      });
+
+      // Mise à jour des données de suivi et de la feuille de procès-verbal A4
+      function renderPvAndAdminSummary() {
+        const pourCount = Number(currentState.votes.pour) || 0;
+        const contreCount = Number(currentState.votes.contre) || 0;
+        const totalVotes = pourCount + contreCount;
+
+        const pourPct = totalVotes > 0 ? ((pourCount / totalVotes) * 100).toFixed(1) : "0.0";
+        const contrePct = totalVotes > 0 ? ((contreCount / totalVotes) * 100).toFixed(1) : "0.0";
+
+        document.getElementById("admin-detail-session").textContent = `Session n°${currentState.sessionNumber}`;
+        document.getElementById("admin-detail-pour").textContent = `${pourCount} voix (${pourPct}%)`;
+        document.getElementById("admin-detail-contre").textContent = `${contreCount} voix (${contrePct}%)`;
+        document.getElementById("admin-detail-total").textContent = totalVotes;
+
+        const now = new Date();
+        const dateFormatted = now.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+        const timeFormatted = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+        document.getElementById("pv-sheet-session").textContent = `Session n°${currentState.sessionNumber}`;
+        document.getElementById("pv-sheet-datetime").textContent = `${dateFormatted} à ${timeFormatted}`;
+        document.getElementById("pv-sheet-date").textContent = dateFormatted;
+        document.getElementById("pv-sheet-welcome").textContent = currentState.welcomeMessage;
+        document.getElementById("pv-sheet-question").textContent = `« ${currentState.questionText} »`;
+
+        document.getElementById("pv-sheet-pour-count").textContent = pourCount;
+        document.getElementById("pv-sheet-pour-pct").textContent = `${pourPct} %`;
+        document.getElementById("pv-sheet-contre-count").textContent = contreCount;
+        document.getElementById("pv-sheet-contre-pct").textContent = `${contrePct} %`;
+        document.getElementById("pv-sheet-total-count").textContent = totalVotes;
+      }
+
+      // Génération d'un document HTML autonome prêt pour l'export PDF
+      function createStandalonePvDocument() {
+        renderPvAndAdminSummary();
+        const pvHtml = document.getElementById("printable-pv-sheet").innerHTML;
+        return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Procès-Verbal — Centre Pénitentiaire de Troyes-Lavau — Session ${currentState.sessionNumber}</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 14mm;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #F4F6F9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .pv-action-bar {
+      max-width: 820px;
+      margin: 0 auto 14px auto;
+      background-color: #162B4D;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border-bottom: 3px solid #6BB4E8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .pv-action-bar button {
+      background-color: #6BB4E8;
+      color: #0F1E36;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .pv-paper {
+      max-width: 820px;
+      margin: 0 auto;
+      background-color: #FFFFFF;
+    }
+    @media print {
+      body {
+        background-color: #FFFFFF;
+        padding: 0;
+      }
+      .pv-action-bar {
+        display: none !important;
+      }
+      .pv-paper {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pv-action-bar">
+    <span style="font-size: 13px; font-weight: 700;">Bureau UFAP UNSa · Centre Pénitentiaire de Troyes-Lavau</span>
+    <button type="button" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+  </div>
+  <div class="pv-paper">${pvHtml}</div>
+  <script>
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        try { window.print(); } catch (e) {}
+      }, 200);
+    });
+  <\/script>
+</body>
+</html>`;
+      }
+
+      document.getElementById("pv-direct-print-btn").addEventListener("click", function () {
+        renderPvAndAdminSummary();
+        try {
+          window.print();
+        } catch (error) {
+          const blob = new Blob([createStandalonePvDocument()], { type: "text/html;charset=utf-8" });
+          const blobUrl = URL.createObjectURL(blob);
+          window.open(blobUrl, "_blank", "noopener,noreferrer");
+          setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
+        }
+      });
+
+      document.getElementById("pv-open-window-btn").addEventListener("click", function () {
+        const blob = new Blob([createStandalonePvDocument()], { type: "text/html;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
+        const opened = window.open(blobUrl, "_blank", "noopener,noreferrer");
+        if (!opened) {
+          showBannerNotification("L'ouverture d'un nouvel onglet a été bloquée : utilisez « Télécharger le fichier HTML (.html) ».", "info");
+        }
+        setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
+      });
+
+      document.getElementById("pv-download-html-btn").addEventListener("click", function () {
+        const blob = new Blob([createStandalonePvDocument()], { type: "text/html;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = blobUrl;
+        anchor.download = `Proces_Verbal_UFAP_Troyes_Lavau_Session_${currentState.sessionNumber}.html`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 10000);
+        showBannerNotification("Fichier HTML du procès-verbal téléchargé.", "success");
+      });
+
+      // Remise à zéro du scrutin
+      document.getElementById("request-reset-btn").addEventListener("click", function () {
+        document.getElementById("reset-confirm-box").classList.remove("hidden");
+      });
+
+      document.getElementById("cancel-reset-btn").addEventListener("click", function () {
+        document.getElementById("reset-confirm-box").classList.add("hidden");
+      });
+
+      document.getElementById("confirm-reset-btn").addEventListener("click", function () {
+        const nextState = sanitizeState(currentState);
+        nextState.sessionNumber = (Number(nextState.sessionNumber) || 1) + 1;
+        nextState.votes = { pour: 0, contre: 0 };
+        nextState.recordedVotesByBrowser = {};
+        document.getElementById("reset-confirm-box").classList.add("hidden");
+        commitState(nextState);
+        showBannerNotification(`Scrutin réinitialisé. Session n°${nextState.sessionNumber} ouverte.`, "success");
+      });
+
+      // Onglet Administrateurs : ajout, mot de passe unique, mailto pré-rempli et suppression
+      function generateUniquePassword() {
+        const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let generated = "";
+        for (let i = 0; i < 6; i++) {
+          generated += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+        }
+        return generated;
+      }
+
+      function formatAdminInviteMessage(password) {
+        const link = getCurrentShareUrl();
+        return `Bonjour cher syndiqué, voici ton mot de passe administrateur afin de te connecter à la consultation : ${password}. Lien : ${link}. Pense bien à cliquer sur le lien indiqué pour accéder à l'espace de gestion.`;
+      }
+
+      function syncAdminMailtoBox(email, messageText) {
+        const box = document.getElementById("admin-generated-box");
+        const textarea = document.getElementById("admin-mailto-preview-textarea");
+        const mailtoLink = document.getElementById("admin-mailto-action-link");
+
+        latestInviteText = messageText;
+        textarea.value = messageText;
+
+        const subject = encodeURIComponent("Accès administrateur — Consultation Centre Pénitentiaire de Troyes-Lavau");
+        const body = encodeURIComponent(messageText);
+        mailtoLink.href = `mailto:${encodeURIComponent(email || "")}?subject=${subject}&body=${body}`;
+        box.classList.remove("hidden");
+      }
+
+      function renderAdminsList() {
+        const admins = Array.isArray(currentState.admins) ? currentState.admins : [];
+        const box = document.getElementById("admins-list-box");
+        document.getElementById("admins-registered-count").textContent = admins.length;
+        document.getElementById("master-pin-value").textContent = MASTER_PIN;
+
+        if (admins.length === 0) {
+          box.innerHTML = `<p class="text-xs text-slate-400 italic">Aucun administrateur secondaire enregistré.</p>`;
+          return;
+        }
+
+        box.innerHTML = "";
+        admins.forEach(function (adminItem) {
+          const inviteText = formatAdminInviteMessage(adminItem.password);
+          const subject = encodeURIComponent("Accès administrateur — Consultation Centre Pénitentiaire de Troyes-Lavau");
+          const mailtoUrl = `mailto:${encodeURIComponent(adminItem.email)}?subject=${subject}&body=${encodeURIComponent(inviteText)}`;
+
+          const row = document.createElement("div");
+          row.className = "p-3 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5";
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-[#162B4D] truncate">${escapeHtml(adminItem.name)}</div>
+              <div class="text-[11px] text-slate-600 truncate">${escapeHtml(adminItem.email)}</div>
+              <div class="mt-1 inline-block text-[11px] bg-[#F4F6F9] px-2 py-0.5 rounded font-mono text-slate-800">
+                Mot de passe : <strong>${escapeHtml(adminItem.password)}</strong>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="${mailtoUrl}" class="px-2.5 py-1.5 rounded-lg bg-[#162B4D] hover:bg-[#1E3A66] text-white text-[11px] font-bold">
+                Courriel
+              </a>
+              <button type="button" data-id="${escapeHtml(adminItem.id)}" class="copy-admin-row-btn px-2.5 py-1.5 rounded-lg bg-[#F4F6F9] hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
+                Copier
+              </button>
+              <button type="button" data-id="${escapeHtml(adminItem.id)}" class="delete-admin-row-btn px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">
+                Retirer
+              </button>
+            </div>
+          `;
+          box.appendChild(row);
+        });
+      }
+
+      document.getElementById("admin-add-submit-btn").addEventListener("click", function () {
+        const nameInput = document.getElementById("admin-add-name");
+        const emailInput = document.getElementById("admin-add-email");
+        const nameValue = nameInput.value.trim();
+        const emailValue = emailInput.value.trim().toLowerCase();
+
+        if (!emailValue || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+          showBannerNotification("Saisissez une adresse e-mail valide.", "error");
+          emailInput.focus();
+          return;
+        }
+
+        const nextState = sanitizeState(currentState);
+        const existingIndex = nextState.admins.findIndex(function (a) {
+          return a.email.toLowerCase() === emailValue;
+        });
+
+        const password = existingIndex >= 0 ? nextState.admins[existingIndex].password : generateUniquePassword();
+        const adminRecord = {
+          id: existingIndex >= 0 ? nextState.admins[existingIndex].id : "admin_" + Date.now().toString(36),
+          name: nameValue || emailValue.split("@")[0],
+          email: emailValue,
+          password: password,
+          addedAt: Date.now()
+        };
+
+        if (existingIndex >= 0) {
+          nextState.admins[existingIndex] = adminRecord;
+        } else {
+          nextState.admins.push(adminRecord);
+        }
+
+        nameInput.value = "";
+        emailInput.value = "";
+
+        document.getElementById("admin-generated-target").textContent = `${adminRecord.name} (${adminRecord.email})`;
+        document.getElementById("admin-generated-password-badge").textContent = adminRecord.password;
+        syncAdminMailtoBox(adminRecord.email, formatAdminInviteMessage(adminRecord.password));
+
+        commitState(nextState);
+        showBannerNotification(`Administrateur ajouté. Mot de passe : ${adminRecord.password}`, "success");
+      });
+
+      document.getElementById("admin-mailto-preview-textarea").addEventListener("input", function () {
+        latestInviteText = this.value;
+        const targetText = document.getElementById("admin-generated-target").textContent || "";
+        const match = targetText.match(/\(([^)]+)\)/);
+        const email = match ? match[1] : "";
+        const subject = encodeURIComponent("Accès administrateur — Consultation Centre Pénitentiaire de Troyes-Lavau");
+        document.getElementById("admin-mailto-action-link").href =
+          `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${encodeURIComponent(latestInviteText)}`;
+      });
+
+      document.getElementById("admin-copy-message-btn").addEventListener("click", function () {
+        const text = document.getElementById("admin-mailto-preview-textarea").value || latestInviteText;
+        if (!text) return;
+        copyToClipboard(text, "Message administrateur copié.");
+      });
+
+      document.getElementById("admins-list-box").addEventListener("click", function (event) {
+        const copyBtn = event.target.closest(".copy-admin-row-btn");
+        if (copyBtn) {
+          const id = copyBtn.dataset.id;
+          const target = (currentState.admins || []).find(function (a) { return a.id === id; });
+          if (target) {
+            copyToClipboard(formatAdminInviteMessage(target.password), `Message pour ${target.email} copié.`);
+          }
+          return;
+        }
+
+        const delBtn = event.target.closest(".delete-admin-row-btn");
+        if (delBtn) {
+          const id = delBtn.dataset.id;
+          const nextState = sanitizeState(currentState);
+          nextState.admins = nextState.admins.filter(function (a) { return a.id !== id; });
+          commitState(nextState);
+          showBannerNotification("Accès administrateur retiré.", "info");
+        }
+      });
+
+      // Onglet Lien & Direct : synchronisation, lien de partage et modification des textes
+      function syncLinkAndTextEditorTab() {
+        const badge = document.getElementById("live-sync-badge");
+        const desc = document.getElementById("live-sync-description");
+        if (hasBroadcastChannel) {
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span>Active (BroadcastChannel + localStorage)`;
+          desc.textContent =
+            "Synchronisation en direct active entre les onglets ouverts du navigateur via BroadcastChannel et l'événement storage sur localStorage.";
+        } else {
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span>Active (localStorage)`;
+          desc.textContent =
+            "Synchronisation active entre les fenêtres du navigateur via l'événement storage et localStorage.";
+        }
+
+        document.getElementById("share-link-input").value = currentState.customShareUrl || "";
+        document.getElementById("edit-welcome-message-textarea").value = currentState.welcomeMessage;
+        document.getElementById("edit-question-text-textarea").value = currentState.questionText;
+      }
+
+      document.getElementById("save-share-link-btn").addEventListener("click", function () {
+        const rawUrl = document.getElementById("share-link-input").value.trim();
+        if (rawUrl && !/^https?:\/\/\S+$/i.test(rawUrl)) {
+          showBannerNotification("Saisissez une adresse débutant par http:// ou https://.", "error");
+          return;
+        }
+        const nextState = sanitizeState(currentState);
+        nextState.customShareUrl = rawUrl;
+        commitState(nextState);
+        showBannerNotification(rawUrl ? "Lien d'accès enregistré." : "Lien par défaut rétabli.", "success");
+      });
+
+      document.getElementById("reset-share-link-btn").addEventListener("click", function () {
+        const nextState = sanitizeState(currentState);
+        nextState.customShareUrl = "";
+        document.getElementById("share-link-input").value = "";
+        commitState(nextState);
+        showBannerNotification("Lien par défaut rétabli.", "info");
+      });
+
+      document.getElementById("admin-copy-access-link-btn").addEventListener("click", function () {
+        copyToClipboard(getCurrentShareUrl(), "Lien d'accès copié.");
+      });
+
+      document.getElementById("save-consultation-texts-btn").addEventListener("click", function () {
+        const welcomeVal = document.getElementById("edit-welcome-message-textarea").value.trim();
+        const questionVal = document.getElementById("edit-question-text-textarea").value.trim();
+
+        if (!welcomeVal) {
+          showBannerNotification("Le texte d'accueil ne peut pas être vide.", "error");
+          return;
+        }
+        if (!questionVal) {
+          showBannerNotification("La question de vote ne peut pas être vide.", "error");
+          return;
+        }
+
+        const nextState = sanitizeState(currentState);
+        nextState.welcomeMessage = welcomeVal;
+        nextState.questionText = questionVal;
+        commitState(nextState);
+        showBannerNotification("Textes de consultation mis à jour en direct.", "success");
+      });
+
+      document.getElementById("reset-consultation-texts-btn").addEventListener("click", function () {
+        const nextState = sanitizeState(currentState);
+        nextState.welcomeMessage = DEFAULT_WELCOME_MESSAGE;
+        nextState.questionText = DEFAULT_QUESTION_TEXT;
+        document.getElementById("edit-welcome-message-textarea").value = DEFAULT_WELCOME_MESSAGE;
+        document.getElementById("edit-question-text-textarea").value = DEFAULT_QUESTION_TEXT;
+        commitState(nextState);
+        showBannerNotification("Textes par défaut rétablis.", "info");
+      });
+
+      // Modale administrateur et gestion des 3 onglets
+      const adminModalEl = document.getElementById("admin-modal");
+      const unlockStepEl = document.getElementById("admin-unlock-step");
+      const workspaceStepEl = document.getElementById("admin-workspace-step");
+      const codeInputEl = document.getElementById("admin-code-input");
+      const unlockErrorEl = document.getElementById("admin-unlock-error");
+
+      function activateAdminTab(tabKey) {
+        const tabMap = {
+          results: {
+            btn: document.getElementById("tab-btn-results-pdf"),
+            panel: document.getElementById("tab-panel-results-pdf")
+          },
+          admins: {
+            btn: document.getElementById("tab-btn-admins"),
+            panel: document.getElementById("tab-panel-admins")
+          },
+          link: {
+            btn: document.getElementById("tab-btn-link-live"),
+            panel: document.getElementById("tab-panel-link-live")
+          }
+        };
+
+        Object.keys(tabMap).forEach(function (key) {
+          const selected = key === tabKey;
+          if (selected) {
+            tabMap[key].panel.classList.remove("hidden");
+            tabMap[key].btn.classList.add("bg-white", "text-[#162B4D]", "border-slate-200");
+            tabMap[key].btn.classList.remove("border-transparent", "text-slate-500");
+          } else {
+            tabMap[key].panel.classList.add("hidden");
+            tabMap[key].btn.classList.remove("bg-white", "text-[#162B4D]", "border-slate-200");
+            tabMap[key].btn.classList.add("border-transparent", "text-slate-500");
+          }
+        });
+
+        if (tabKey === "results") renderPvAndAdminSummary();
+        if (tabKey === "admins") renderAdminsList();
+        if (tabKey === "link") syncLinkAndTextEditorTab();
+      }
+
+      function openWorkspace() {
+        isUnlocked = true;
+        unlockStepEl.classList.add("hidden");
+        workspaceStepEl.classList.remove("hidden");
+        document.getElementById("admin-session-identity").textContent = currentRoleLabel;
+        activateAdminTab("results");
+      }
+
+      document.getElementById("open-admin-modal-btn").addEventListener("click", function () {
+        adminModalEl.classList.remove("hidden");
+        unlockErrorEl.classList.add("hidden");
+        document.getElementById("reset-confirm-box").classList.add("hidden");
+
+        if (isUnlocked) {
+          openWorkspace();
+        } else {
+          unlockStepEl.classList.remove("hidden");
+          workspaceStepEl.classList.add("hidden");
+          codeInputEl.value = "";
+          setTimeout(function () { codeInputEl.focus(); }, 40);
+        }
+      });
+
+      document.getElementById("close-admin-modal-btn").addEventListener("click", function () {
+        adminModalEl.classList.add("hidden");
+      });
+
+      document.getElementById("admin-lock-btn").addEventListener("click", function () {
+        isUnlocked = false;
+        currentRoleLabel = "Administrateur maître";
+        unlockStepEl.classList.remove("hidden");
+        workspaceStepEl.classList.add("hidden");
+        codeInputEl.value = "";
+        codeInputEl.focus();
+      });
+
+      document.getElementById("admin-unlock-btn").addEventListener("click", function () {
+        const enteredCode = codeInputEl.value.trim();
+
+        if (enteredCode === MASTER_PIN) {
+          currentRoleLabel = "Administrateur maître";
+          unlockErrorEl.classList.add("hidden");
+          openWorkspace();
+          return;
+        }
+
+        const matchedAdmin = (currentState.admins || []).find(function (a) {
+          return String(a.password || "").toUpperCase() === enteredCode.toUpperCase();
+        });
+
+        if (matchedAdmin) {
+          currentRoleLabel = `${matchedAdmin.name} (${matchedAdmin.email})`;
+          unlockErrorEl.classList.add("hidden");
+          openWorkspace();
+        } else {
+          unlockErrorEl.classList.remove("hidden");
+          codeInputEl.value = "";
+          codeInputEl.focus();
+        }
+      });
+
+      codeInputEl.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          document.getElementById("admin-unlock-btn").click();
+        }
+      });
+
+      document.getElementById("tab-btn-results-pdf").addEventListener("click", function () { activateAdminTab("results"); });
+      document.getElementById("tab-btn-admins").addEventListener("click", function () { activateAdminTab("admins"); });
+      document.getElementById("tab-btn-link-live").addEventListener("click", function () { activateAdminTab("link"); });
+
+      function renderAll() {
+        renderConsultationAndResults();
+        renderPvAndAdminSummary();
+        if (isUnlocked) {
+          renderAdminsList();
+          syncLinkAndTextEditorTab();
+        }
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
